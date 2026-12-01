@@ -1,66 +1,77 @@
-## DAG TEMPLATE
+# base_bairros_brasil
 
-Pipeline de coleta e padronização da malha oficial de bairros do Brasil, extraída dos shapefiles do Censo Demográfico 2022 publicados pelo IBGE. Cobre todos os estados com dados disponíveis e preserva a geometria dos bairros na camada silver.
+Pipeline de coleta e padronização da malha oficial de bairros do Brasil, extraída dos
+shapefiles do Censo Demográfico 2022 publicados pelo IBGE. Cobre todas as UFs com malha
+publicada e preserva a geometria dos bairros na camada silver.
 
-## Estrutura do projeto
+Submódulo do [Data Lake do Lab Cidades UFES](https://github.com/labcidades-ufes/datalake),
+montado em `dags/base_bairros_brasil/`. Instalação, build e convenções estão na
+[Wiki do Data Lake](https://github.com/labcidades-ufes/datalake/wiki).
 
-- `coleta/`: detecta o Censo mais recente disponível, baixa os shapefiles de todas as UFs, converte geometria para WKT e salva na camada bronze.
-- `pre_processamento/`: valida duplicatas, verifica geometrias e normaliza campos de texto para a camada silver.
-- `processamento/`: aplica limpeza de texto e produz o schema final para a camada gold.
-- `utils.R`: funções compartilhadas para leitura/escrita de dados no MinIO via DuckDB.
-- `base_bairros_brasil.py`: DAG do Airflow orquestrando as três etapas via DockerOperator.
+| | |
+| --- | --- |
+| **Ficha da base** | [`metadados.yml`](metadados.yml): curador, estado, classificação, regras de qualidade, dependências e limitações |
+| **Dicionário de dados** | [`docs/dicionario.md`](docs/dicionario.md) |
+| **DAG** | `base_bairros_brasil` |
+| **Estado** | homologação |
+| **Classificação** | pública (todas as camadas) |
 
-## Fluxo base do pipeline
+## Estrutura
 
-1. Coleta: FTP IBGE (Censo 2022) → bronze
-2. Pré-processamento: bronze → silver
-3. Processamento: silver → gold
+```
+base_bairros_brasil/
+├── base_bairros_brasil.py          # DAG do Airflow
+├── metadados.yml                   # ficha da base (Governança §7.1)
+├── docs/dicionario.md              # dicionário silver e gold (Governança §7.2)
+├── coleta/                         # FTP do IBGE → bronze
+│   ├── Dockerfile
+│   └── coleta_bairros.R
+├── pre_processamento/              # bronze → silver + portão de qualidade
+│   ├── Dockerfile
+│   └── pre_processamento_bairros.R
+└── processamento/                  # silver → gold
+    ├── Dockerfile
+    └── processamento_bairros.R
+```
 
-## Convenção de camadas
+As imagens geradas pelo `make build-dags` são `base_bairros_brasil-coleta`,
+`base_bairros_brasil-pre_processamento` e `base_bairros_brasil-processamento`, todas
+derivadas de `utils-r_duckdb` (ver [Sistema de Build](https://github.com/labcidades-ufes/datalake/wiki/Sistema-de-Build)).
 
-- Bronze: atributos dos shapefiles de todas as UFs empilhados, com geometria convertida para WKT e metadados de coleta
-- Silver: campos renomeados para schema padrão, encoding validado e geometria preservada em `geometry_wkt`
-- Gold: schema final com texto padronizado em maiúsculas sem acento — geometria não incluída (disponível na silver)
+## Fluxo e saídas
 
-## Fonte oficial
+| Etapa | Task | Saída no MinIO |
+| --- | --- | --- |
+| Coleta | `coleta_base_bairros_brasil` | `bronze/base_bairros_brasil/raw_bairros_<AAAAMMDD>.parquet` |
+| Pré-processamento | `pre_processamento_base_bairros_brasil` | `silver/base_bairros_brasil/silver_bairros_<AAAAMMDD>.parquet` |
+| Processamento | `processamento_base_bairros_brasil` | `gold/base_bairros_brasil/gold_bairros_<AAAAMMDD>.parquet` |
 
-| Recurso | URL |
-|---|---|
-| FTP Malhas Censo 2022 | https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/ |
+- **Bronze**: atributos dos shapefiles de todas as UFs empilhados, com geometria convertida
+  para WKT e metadados de coleta (`sigla_uf`, `ano_censo`, `data_coleta`).
+- **Silver**: schema padrão, encoding validado e geometria preservada em `geometry_wkt`.
+- **Gold**: texto padronizado em maiúsculas sem acento, sem geometria (use a silver para
+  análise espacial).
 
 ## Detecção automática de versão
 
-O script de coleta testa anos de Censo disponíveis via HEAD request no FTP do IBGE. Quando o IBGE publicar a malha de bairros do próximo Censo, basta adicionar o ano ao vetor `ANOS_CANDIDATOS` no script de coleta.
+A coleta testa os anos de Censo em `ANOS_CANDIDATOS` por requisição HEAD no FTP do IBGE e
+usa o mais recente disponível. Quando o IBGE publicar a malha de bairros do próximo Censo,
+basta acrescentar o ano ao vetor. Mudar o ano do Censo é **revisão histórica** e deve ser
+registrada no histórico da ficha.
 
-## Cobertura
+## Portão de qualidade
 
-- **25 de 27 UFs** com dados disponíveis no Censo 2022
-- **DF e TO** não possuem shapefile de bairros publicado pelo IBGE para o Censo 2022 — ausência esperada e registrada em log
+O pré-processamento interrompe a DAG (`quit(status = 1)`) se qualquer verificação falhar,
+conforme `[G-8.1]`. As regras e suas justificativas estão em `metadados.yml` → `qualidade`:
+as 25 UFs esperadas presentes, `cd_bairro` e `geometry_wkt` preenchidos, `cd_bairro` único,
+`cd_municipio` com 7 dígitos, ausência de caractere de encoding inválido (`\ufffd`) e
+contagem da silver igual à do bronze.
 
-## Observação sobre encoding
+## Encoding
 
-Os shapefiles do Censo 2022 utilizam UTF-8 nativamente. O script de coleta lê os arquivos sem forçar encoding (`st_read()` padrão) e nenhuma recodificação é aplicada no pipeline — os caracteres especiais do português são preservados corretamente.
+Os shapefiles do Censo 2022 vêm em UTF-8. A coleta lê sem forçar encoding (`st_read()`
+padrão) e nenhuma recodificação é aplicada no pipeline.
 
-## Validações aplicadas no pré-processamento
+## Fonte oficial
 
-- Ausência de `cd_bairro` duplicado dentro da mesma UF
-- `geometry_wkt` preenchida para todos os registros
-- Contagem de UFs com dados (esperado: 25/27)
-- Ausência de caracteres de encoding inválido (símbolo `\ufffd`)
-
-## Schema gold
-
-```
-cd_bairro            — código oficial do bairro (IBGE)
-nome_bairro          — nome em maiúsculas sem acento (uso em joins)
-nome_bairro_original — nome exato conforme publicado pelo IBGE
-cd_municipio         — código IBGE do município (7 dígitos)
-nome_municipio       — nome do município padronizado
-cd_distrito          — código do distrito
-nome_distrito        — nome do distrito padronizado
-sigla_uf             — sigla da UF (ex: "ES")
-ano_censo            — ano do Censo Demográfico utilizado
-```
-
-> A geometria de cada bairro está disponível na camada silver como `geometry_wkt` (formato WKT).
-> Para análises espaciais, consuma a silver diretamente.
+[FTP Malhas Censo 2022 — IBGE](https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/)

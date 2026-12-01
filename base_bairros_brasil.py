@@ -3,11 +3,12 @@ from airflow import DAG
 from airflow.providers.docker.operators.docker import DockerOperator
 import os
 
+# Curador nominal no owner — [G-4.1]. Manter igual ao campo `curador` do metadados.yml.
 default_args = {
-    "owner": "airflow",
+    "owner": "A DEFINIR",
     "depends_on_past": False,
     "start_date": datetime(2024, 1, 1),
-    "email_on_failure": False,
+    "email_on_failure": False,  # obrigatório True + "email" ao entrar em produção — [G-13.1]
     "email_on_retry": False,
     "retries": 1,
     "retry_delay": timedelta(minutes=5),
@@ -15,42 +16,28 @@ default_args = {
 
 docker_network = os.getenv("DOCKER_NETWORK")
 
+
+def docker_task(task_id, image):
+    return DockerOperator(
+        task_id=task_id,
+        image=image,
+        api_version="auto",
+        auto_remove="success",
+        docker_url="unix://var/run/docker.sock",
+        network_mode=docker_network,
+        mount_tmp_dir=False,
+    )
+
+
 with DAG(
-    dag_id="base_bairros",
-    schedule='@daily',
+    dag_id="base_bairros_brasil",
+    schedule="@yearly",  # malha censitária: muda a cada Censo; igual a periodicidade.coleta da ficha
     catchup=False,
     default_args=default_args,
     tags=["bairros", "ibge", "censo", "referencia"],
 ) as dag:
-
-    coleta = DockerOperator(
-        task_id="coleta_bairros",
-        image="base_bairros_brasil-coleta:latest",
-        api_version="auto",
-        auto_remove="success",
-        docker_url="unix://var/run/docker.sock",
-        network_mode=docker_network,
-        mount_tmp_dir=False,
-    )
-
-    pre_processamento = DockerOperator(
-        task_id="pre_processamento_bairros",
-        image="base_bairros_brasil-pre_processamento:latest",
-        api_version="auto",
-        auto_remove="success",
-        docker_url="unix://var/run/docker.sock",
-        network_mode=docker_network,
-        mount_tmp_dir=False,
-    )
-
-    processamento = DockerOperator(
-        task_id="processamento_bairros",
-        image="base_bairros_brasil-processamento:latest",
-        api_version="auto",
-        auto_remove="success",
-        docker_url="unix://var/run/docker.sock",
-        network_mode=docker_network,
-        mount_tmp_dir=False,
-    )
+    coleta = docker_task("coleta_base_bairros_brasil", "base_bairros_brasil-coleta:latest")
+    pre    = docker_task("pre_processamento_base_bairros_brasil", "base_bairros_brasil-pre_processamento:latest")
+    proc   = docker_task("processamento_base_bairros_brasil", "base_bairros_brasil-processamento:latest")
 
     coleta >> pre_processamento >> processamento

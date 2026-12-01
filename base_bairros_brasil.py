@@ -36,8 +36,8 @@ with DAG(
     default_args=default_args,
     tags=["bairros", "ibge", "censo", "referencia"],
 ) as dag:
-    coleta = docker_task("coleta_base_bairros_brasil", "base_bairros_brasil-coleta:latest")
-    pre    = docker_task("pre_processamento_base_bairros_brasil", "base_bairros_brasil-pre_processamento:latest")
-    proc   = docker_task("processamento_base_bairros_brasil", "base_bairros_brasil-processamento:latest")
+    coleta            = docker_task("coleta_base_bairros_brasil", "base_bairros_brasil-coleta:latest")
+    pre_processamento = docker_task("pre_processamento_base_bairros_brasil", "base_bairros_brasil-pre_processamento:latest")
+    processamento     = docker_task("processamento_base_bairros_brasil", "base_bairros_brasil-processamento:latest")
 
     coleta >> pre_processamento >> processamento

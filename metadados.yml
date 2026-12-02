@@ -83,10 +83,13 @@ qualidade:                 # aplicadas no pré-processamento; falha => quit(stat
   - dimensao: coerencia_entre_camadas
     regra: linhas da silver = linhas do bronze
     justificativa: O pré-processamento não filtra registros.
+  - dimensao: completude
+    regra: coleta falha se ES não for baixado (UFS_OBRIGATORIAS em coleta_bairros.R)
+    justificativa: turismo_serra depende dos bairros do ES; sem eles a carga não tem uso.
 
 dependencias:
   consome: []
-  consumida_por: [base_enderecos_es]    # confirmar; manter recíproco na ficha da consumidora — [G-6.2]
+  consumida_por: [base_enderecos_es, turismo_serra]    # manter recíproco na ficha das consumidoras — [G-6.2]
 
 retencao:
   bronze: A DEFINIR

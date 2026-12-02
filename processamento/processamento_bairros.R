@@ -21,13 +21,14 @@ limpar_texto <- function(x) {
 
 read_silver <- function() {
   cat("[GOLD] Lendo silver...\n")
-  tryCatch(
-    read_latest_parquet_from_minio("silver/base_bairros_brasil/"),
-    error = function(e) {
-      cat("[GOLD] Erro ao ler silver:", conditionMessage(e), "\n")
-      quit(status = 1)
-    }
-  )
+  tryCatch({
+    dados <- read_latest_parquet_from_minio("silver/base_bairros_brasil/")
+    if (is.null(dados)) stop("Nenhum arquivo silver encontrado em silver/base_bairros_brasil/.")
+    dados
+  }, error = function(e) {
+    cat("[GOLD] Erro ao ler silver:", conditionMessage(e), "\n")
+    quit(status = 1)
+  })
 }
 
 generate_products <- function(silver) {

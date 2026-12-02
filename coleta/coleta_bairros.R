@@ -12,6 +12,8 @@ library(glue)
 library(stringi)
 source("utils.R")
 Sys.setlocale("LC_ALL", "C.UTF-8")
+# Padrão do R é 60 s; os zips das UFs maiores podem estourar esse tempo.
+options(timeout = 180)
 
 UFS <- c("AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT",
          "PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO")
@@ -41,6 +43,23 @@ descobrir_ano_censo <- function() {
   stop("Nenhum Censo encontrado.")
 }
 
+# Baixa com até 3 tentativas. Retorna FALSE se nenhuma funcionar (indisponível ou
+# erro de rede/timeout).
+baixar_zip <- function(url, destino, tentativas = 3) {
+  for (i in seq_len(tentativas)) {
+    ok <- tryCatch({
+      download.file(url, destino, mode = "wb", quiet = TRUE)
+      TRUE
+    }, error = function(e) FALSE, warning = function(w) FALSE)
+    if (ok) return(TRUE)
+    Sys.sleep(2 * i)
+  }
+  FALSE
+}
+
+# UF sem a qual as bases que dependem desta (turismo_serra) não funcionam.
+UFS_OBRIGATORIAS <- c("ES")
+
 # ------------------------------------------------------------------------------
 # 2. COLETA
 # ------------------------------------------------------------------------------
@@ -55,13 +74,10 @@ collect_data <- function() {
       shp_dir <- tempfile()
       dir.create(shp_dir)
 
-      ok <- tryCatch({
-        download.file(url_zip, zip_tmp, mode = "wb", quiet = TRUE)
-        TRUE
-      }, error = function(e) FALSE)
+      ok <- baixar_zip(url_zip, zip_tmp)
 
       if (!ok) {
-        cat(glue("[COLETA] {uf}: não disponível (404).\n"))
+        cat(glue("[COLETA] {uf}: download falhou (indisponível, erro de rede ou timeout).\n"))
         next
       }
 
@@ -102,6 +118,10 @@ collect_data <- function() {
     }
 
     if (length(lista) == 0) stop("Nenhuma UF coletada com sucesso.")
+    faltantes <- setdiff(UFS_OBRIGATORIAS, names(lista))
+    if (length(faltantes) > 0) {
+      stop(glue("UF(s) obrigatória(s) sem dados: {paste(faltantes, collapse = ', ')}"))
+    }
     bind_rows(lista)
   }, error = function(e) {
     cat("[COLETA] Erro:", conditionMessage(e), "\n")
@@ -115,7 +135,7 @@ collect_data <- function() {
 save_to_minio_duckdb <- function(data) {
   tryCatch({
     timestamp <- format(Sys.time(), "%Y%m%d")
-        filepath  <- sprintf("bronze/base_bairros_brasil/raw_bairros_%s.parquet", timestamp)
+    filepath  <- sprintf("bronze/base_bairros_brasil/raw_bairros_%s.parquet", timestamp)
     write_parquet_to_minio(data, filepath)
     filepath
   }, error = function(e) {

@@ -61,6 +61,9 @@ registrada no histórico da ficha.
 
 ## Portão de qualidade
 
+A coleta tenta cada UF até 3 vezes (timeout de 180 s por download) e falha se o ES não
+for baixado, porque a `turismo_serra` depende dele.
+
 O pré-processamento interrompe a DAG (`quit(status = 1)`) se qualquer verificação falhar,
 conforme `[G-8.1]`. As regras e suas justificativas estão em `metadados.yml` → `qualidade`:
 as 25 UFs esperadas presentes, `cd_bairro` e `geometry_wkt` preenchidos, `cd_bairro` único,

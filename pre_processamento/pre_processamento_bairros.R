@@ -22,13 +22,14 @@ UFS_ESPERADAS <- c("AC","AL","AM","AP","BA","CE","ES","GO","MA","MG","MS","MT",
 # ------------------------------------------------------------------------------
 read_from_minio_duckdb <- function() {
   cat("[PRE_PROCESSAMENTO] Lendo bronze...\n")
-  tryCatch(
-    read_latest_parquet_from_minio("bronze/base_bairros_brasil/"),
-    error = function(e) {
-      cat("[PRE_PROCESSAMENTO] Erro ao ler bronze:", conditionMessage(e), "\n")
-      quit(status = 1)
-    }
-  )
+  tryCatch({
+    dados <- read_latest_parquet_from_minio("bronze/base_bairros_brasil/")
+    if (is.null(dados)) stop("Nenhum arquivo bronze encontrado em bronze/base_bairros_brasil/.")
+    dados
+  }, error = function(e) {
+    cat("[PRE_PROCESSAMENTO] Erro ao ler bronze:", conditionMessage(e), "\n")
+    quit(status = 1)
+  })
 }
 
 # ------------------------------------------------------------------------------

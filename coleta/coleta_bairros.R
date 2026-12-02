@@ -18,8 +18,10 @@ options(timeout = 180)
 UFS <- c("AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT",
          "PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO")
 
+# http, não https: o geoftp do IBGE derruba o handshake TLS vindo do OpenSSL do
+# container (SSL_ERROR_SYSCALL), embora aceite o do Windows. Dado público.
 BASE_BAIRROS <- paste0(
-  "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/",
+  "http://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/",
   "malhas_de_setores_censitarios__divisoes_intramunicipais/"
 )
 ANOS_CANDIDATOS <- c(2022, 2010)

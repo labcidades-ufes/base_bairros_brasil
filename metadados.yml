@@ -50,7 +50,7 @@ tabelas:
     camada: bronze
     granularidade: um registro por bairro, atributos originais do shapefile
     chave: [CD_BAIRRO]
-    volume_aproximado: A DEFINIR (anotar após a primeira carga)
+    volume_aproximado: 17.575 linhas (carga de 2026-12-02)
   - caminho: silver/base_bairros_brasil/silver_bairros_<AAAAMMDD>.parquet
     camada: silver
     granularidade: um registro por bairro, com geometria WKT
@@ -117,3 +117,9 @@ historico:
       base_bairros_brasil/ e dag_id de base_bairros para base_bairros_brasil, para
       coincidir com o domínio ([G-6.3]). Validações do pré-processamento passam a
       interromper o pipeline ([G-8.1]). Schedule alterado de @daily para @yearly.
+  - data: 2026-12-02
+    tipo: incidente
+    descricao: >
+      Coleta falhou com "Nenhum Censo encontrado": o geoftp do IBGE derruba o handshake
+      TLS vindo do OpenSSL do container (SSL_ERROR_SYSCALL), embora responda ao Windows e
+      via http. Download passa a usar http://.

@@ -89,7 +89,7 @@ qualidade:                 # aplicadas no pré-processamento; falha => quit(stat
 
 dependencias:
   consome: []
-  consumida_por: [base_enderecos_es, turismo_serra]    # manter recíproco na ficha das consumidoras — [G-6.2]
+  consumida_por: [turismo_serra, base_enderecos_es]    # base_enderecos_es a confirmar; manter recíproco nas consumidoras — [G-6.2]
 
 retencao:
   bronze: A DEFINIR

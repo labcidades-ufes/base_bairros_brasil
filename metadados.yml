@@ -12,10 +12,10 @@ descricao: >
 
 curador:
   nome: Maycon Ricardo Carneiro Brendler   # igual ao owner da DAG — [G-4.1]
-  contato: null
-  designado_em: null
-  status: nome preenchido como responsável de fato pela base; contato institucional e data da
-    designação formal pendentes de registro pelo gestor do datalake.
+  contato: mayconbrendler9@gmail.com
+  designado_em: '2026-04-29'
+  status: curador responsável pela base; contato e data da designação informados por ele em 09/12/2026
+    (e-mail pessoal); confirmação formal do gestor do datalake pendente.
 
 estado: homologacao        # proposta | homologacao | producao | manutencao_reduzida | depreciada | descomissionada
 criticidade: relevante     # consumida por outros domínios — [G-8.2]

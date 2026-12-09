@@ -11,9 +11,11 @@ descricao: >
   por código de bairro ou de município.
 
 curador:
-  nome: A DEFINIR          # igual ao owner da DAG — [G-4.1]
-  contato: A DEFINIR
-  designado_em: A DEFINIR
+  nome: Maycon Ricardo Carneiro Brendler   # igual ao owner da DAG — [G-4.1]
+  contato: null
+  designado_em: null
+  status: nome preenchido como responsável de fato pela base; contato institucional e data da
+    designação formal pendentes de registro pelo gestor do datalake.
 
 estado: homologacao        # proposta | homologacao | producao | manutencao_reduzida | depreciada | descomissionada
 criticidade: relevante     # consumida por outros domínios — [G-8.2]
@@ -92,8 +94,8 @@ dependencias:
   consumida_por: [turismo_serra, base_enderecos_es]    # base_enderecos_es a confirmar; manter recíproco nas consumidoras — [G-6.2]
 
 retencao:
-  bronze: A DEFINIR
-  silver: A DEFINIR
+  bronze: Preservar todas as versões; sem exclusão automática
+  silver: Preservar todas as versões; sem exclusão automática
   gold: todas as versões que sustentaram entrega
   preservar: []
 
@@ -123,3 +125,8 @@ historico:
       Coleta falhou com "Nenhum Censo encontrado": o geoftp do IBGE derruba o handshake
       TLS vindo do OpenSSL do container (SSL_ERROR_SYSCALL), embora responda ao Windows e
       via http. Download passa a usar http://.
+  - data: 2026-12-09
+    tipo: mudanca
+    descricao: >
+      Curador e owner da DAG preenchidos com o responsável de fato pela base, e retenção de
+      bronze e silver registrada como o comportamento atual (nenhuma exclusão automática).

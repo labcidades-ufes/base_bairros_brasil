@@ -5,7 +5,7 @@ import os
 
 # Curador nominal no owner — [G-4.1]. Manter igual ao campo `curador` do metadados.yml.
 default_args = {
-    "owner": "A DEFINIR",
+    "owner": "Maycon Ricardo Carneiro Brendler",
     "depends_on_past": False,
     "start_date": datetime(2024, 1, 1),
     "email_on_failure": False,  # obrigatório True + "email" ao entrar em produção — [G-13.1]

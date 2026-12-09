@@ -23,7 +23,7 @@ base_bairros_brasil/
 ├── base_bairros_brasil.py          # DAG do Airflow
 ├── metadados.yml                   # ficha da base (Governança §7.1)
 ├── docs/dicionario.md              # dicionário silver e gold (Governança §7.2)
-├── coleta/                         # FTP do IBGE → bronze
+├── coleta/                         # geoftp do IBGE (HTTP) → bronze
 │   ├── Dockerfile
 │   └── coleta_bairros.R
 ├── pre_processamento/              # bronze → silver + portão de qualidade
@@ -54,7 +54,7 @@ derivadas de `utils-r_duckdb` (ver [Sistema de Build](https://github.com/labcida
 
 ## Detecção automática de versão
 
-A coleta testa os anos de Censo em `ANOS_CANDIDATOS` por requisição HEAD no FTP do IBGE e
+A coleta testa os anos de Censo em `ANOS_CANDIDATOS` por requisição HEAD no geoftp do IBGE (HTTP) e
 usa o mais recente disponível. Quando o IBGE publicar a malha de bairros do próximo Censo,
 basta acrescentar o ano ao vetor. Mudar o ano do Censo é **revisão histórica** e deve ser
 registrada no histórico da ficha.

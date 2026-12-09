@@ -9,7 +9,6 @@ library(httr2)
 library(sf)
 library(dplyr)
 library(glue)
-library(stringi)
 source("utils.R")
 Sys.setlocale("LC_ALL", "C.UTF-8")
 # Padrão do R é 60 s; os zips das UFs maiores podem estourar esse tempo.

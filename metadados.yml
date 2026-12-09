@@ -21,7 +21,7 @@ criticidade: relevante     # consumida por outros domínios — [G-8.2]
 fonte:
   origem: IBGE — Malhas de setores censitários e divisões intramunicipais (Censo 2022)
   endereco: https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/
-  forma_de_obtencao: download de portal (FTP do IBGE, um .zip de shapefile por UF)
+  forma_de_obtencao: download de portal (geoftp do IBGE via HTTP, um .zip de shapefile por UF)
   condicoes_de_uso: >
     Dado público do IBGE; reprodução permitida com citação da fonte. Confirmar o termo
     vigente do IBGE e registrar o link aqui.

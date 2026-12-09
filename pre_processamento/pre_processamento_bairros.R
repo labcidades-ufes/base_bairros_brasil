@@ -113,7 +113,7 @@ validate_data <- function(registros, n_bronze) {
   }
 
   cat(glue("[PRE_PROCESSAMENTO] Portão de qualidade OK: {nrow(registros)} bairros | ",
-           "{n_distinct(registros$sigla_uf)}/27 UFs\n"))
+           "{n_distinct(registros$sigla_uf)}/{length(UFS_ESPERADAS)} UFs esperadas\n"))
   invisible(registros)
 }
 
